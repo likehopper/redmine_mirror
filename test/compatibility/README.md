@@ -18,7 +18,24 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
 Minimum declared Redmine version: **5.0** as a destination, **4.0** as a source with
 Mirror source (source only). This is not a compatibility certification.
-Current plugin version: **1.0.0-beta.67**.
+Current plugin version: **1.0.0-beta.68**.
+
+## 1.0.0-beta.68 availability and warning validation — 2026-11-28
+
+Candidate on `fix/provisional-attachment-warnings`, based on `d5ab1da`
+(`v1.0.0-beta.67`). No migration. The checks below preceded publication and deployment.
+
+- `bash test/compatibility/run.sh`: Redmine 6.1.4 / Ruby 3.4.11 /
+  Rails 7.2.3.2 / SQLite, disposable container; standalone suites green and
+  420 Redmine tests, 2,617 assertions, no failures, errors or skips. Covers
+  HEAD availability responses, retained and restored issue/wiki placeholders,
+  and project-scoped persistent warnings.
+- Read-only source preproduction observation: an authenticated HEAD request for
+  a physically absent Redmine 4 attachment returned HTTP 404 without file data.
+  An available source file was not observed live in this check.
+- Not run for this working tree: Redmine 5 destination suites, Redmine 4 source
+  suites, PostgreSQL, MariaDB, MySQL or a two-instance recovery run. No
+  preproduction speedup or live user-interface observation is claimed yet.
 
 ## 1.0.0-beta.67 placeholder and recovery validation — 2026-11-28
 

@@ -17,6 +17,7 @@ Render the read-only source-to-local links recorded automatically by synchroniza
 %><p class="info"><%= l(:text_mirror_synchronized_objects) %></p>
 <%= form_tag project_mirror_path(@project), method: :get do %>
 <%= hidden_field_tag :tab, "objects" %>
+<%= hidden_field_tag :provisional, "1" if params[:provisional] == "1" %>
 <fieldset><legend><%= l(:label_filter_plural) %></legend>
 <%= label_tag :module_key, l(:label_mirror_modules) %><%= select_tag :module_key, options_for_select([[l(:label_all), ""]] + RedmineMirror::REGISTRY.keys.map { |key| [mirror_module_label(key), key] }, params[:module_key]) %>
 <%= label_tag :source_id, l(:label_mirror_remote_id) %><%= number_field_tag :source_id, params[:source_id], min: 1 %>
@@ -24,6 +25,7 @@ Render the read-only source-to-local links recorded automatically by synchroniza
 <%= submit_tag l(:button_apply) %>
 </fieldset>
 <% end %>
+<% if params[:provisional] == "1" %><p class="warning" id="mirror-provisional-filter"><%= l(:text_mirror_provisional_attachments, count: @object_count) %></p><% end %>
 <table class="list" id="mirror-object-mappings"><thead><tr><th><%= l(:label_mirror_object_type) %></th><th><%= l(:label_mirror_source_object) %></th><th><%= l(:label_mirror_local_object) %></th></tr></thead><tbody>
 <% @objects.each do |row| %><tr><td><%= mirror_module_label(row.module_key) %></td><td><%= mirror_object_link(row.module_key, row.source_id, source_url: @setting.source_url) %></td><td><%= mirror_object_link(row.module_key, row.destination_id) %></td></tr><% end %>
 </tbody></table>

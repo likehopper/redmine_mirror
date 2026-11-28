@@ -36,6 +36,8 @@ class MirrorController < ApplicationController
     @open_conflict_count = @project.mirror_conflicts.where(status: "open").count
     @pending_parent_count = @project.mirror_pending_parents.count
     @pending_count = MirrorPendingRelation.where(project_id: @project.id).count
+    @provisional_attachment_count = @setting ? @setting.object_mappings.where(module_key: %w[issue_attachments wiki_attachments],
+      source_fingerprint: RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT).count : 0
     send("prepare_#{@tab}") if @setting && @tab != "overview"
   end
 
@@ -87,6 +89,8 @@ class MirrorController < ApplicationController
 
   def prepare_objects
     @objects = @setting.object_mappings
+    @objects = @objects.where(module_key: %w[issue_attachments wiki_attachments],
+      source_fingerprint: RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT) if params[:provisional] == "1"
     @objects = @objects.where(module_key: params[:module_key]) if params[:module_key].present?
     @objects = @objects.where(source_id: params[:source_id]) if params[:source_id].present?
     @objects = @objects.where(destination_id: params[:destination_id]) if params[:destination_id].present?

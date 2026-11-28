@@ -271,6 +271,26 @@ class MirrorControllerTest < ActionController::TestCase
     assert_select "#mirror-attention a", text: "1 open conflicts"
   end
 
+  def test_provisional_files_remain_visible_in_project_attention
+    configure
+    fingerprint = RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT
+    provisional = MirrorMapping.create!(project_id: @project.id, connection_key: "a" * 64, module_key: "wiki_attachments",
+      source_id: 501, destination_id: 34, source_fingerprint: fingerprint, destination_fingerprint: "b" * 64)
+    MirrorMapping.create!(project_id: 2, connection_key: "b" * 64, module_key: "wiki_attachments",
+      source_id: 502, destination_id: 35, source_fingerprint: fingerprint, destination_fingerprint: "b" * 64)
+    @request.session[:user_id] = 1
+    get :index, params: { project_id: @project.identifier }
+    assert_select "#mirror-attention a[href*='provisional=1']", text: "Provisional attachments (1)"
+    get :index, params: { project_id: @project.identifier, tab: "attention" }
+    assert_select "#mirror-provisional-attachments", text: /1 attachment.*provisional file/
+    get :index, params: { project_id: @project.identifier, tab: "objects", provisional: "1" }
+    assert_select "#mirror-object-mappings tbody tr", count: 1
+    assert_select "#mirror-provisional-filter"
+    provisional.update!(source_fingerprint: "c" * 64)
+    get :index, params: { project_id: @project.identifier, tab: "attention" }
+    assert_select "#mirror-provisional-attachments", count: 0
+  end
+
   def test_attention_tab_counts_conflicts_by_status_and_links_to_their_list
     configure
     values = { connection_key: "test", module_key: "issue_tracking", destination_id: 1, message: "Local modification detected" }

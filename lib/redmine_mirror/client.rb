@@ -101,6 +101,11 @@ module RedmineMirror
       request(:get, path || "attachments/download/#{Integer(id)}", binary: true, max_bytes: max_bytes)
     end
 
+    # Redmine's download action checks the disk file for HEAD without sending its bytes.
+    def attachment_available?(id)
+      request(:head, "attachments/download/#{Integer(id)}", availability: true)
+    end
+
     def close
       @http_client&.finish if @http_client&.started?
     rescue IOError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError
@@ -128,11 +133,11 @@ module RedmineMirror
 
     private
 
-    def request(method, path, params: {}, payload: nil, binary: false, max_bytes: 32 * 1024 * 1024)
+    def request(method, path, params: {}, payload: nil, binary: false, availability: false, max_bytes: 32 * 1024 * 1024)
       raise Error, "Invalid API path" unless path.match?(/\A[A-Za-z0-9_\/.%~-]+\z/) && !path.include?("..") && !path.start_with?("/")
       uri = URI.join(@base_uri.to_s, path)
       uri.query = URI.encode_www_form(params) unless params.empty?
-      request = { get: Net::HTTP::Get, post: Net::HTTP::Post, put: Net::HTTP::Put }.fetch(method).new(uri)
+      request = { get: Net::HTTP::Get, head: Net::HTTP::Head, post: Net::HTTP::Post, put: Net::HTTP::Put }.fetch(method).new(uri)
       request["X-Redmine-API-Key"] = @api_key
       request["X-Mirror-Application-Key"] = @application_key if @application_key
       request["X-Mirror-Session"] = @session
@@ -159,6 +164,7 @@ module RedmineMirror
           body << chunk
         end
       end
+      return response.is_a?(Net::HTTPSuccess) if availability && (response.is_a?(Net::HTTPSuccess) || response.code == "404")
       if binary
         raise Error, caller_refusal(response) || "Redmine API returned HTTP #{response.code} for GET #{path}#{refusal(response)}" unless response.is_a?(Net::HTTPSuccess)
         return body

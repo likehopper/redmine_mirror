@@ -58,6 +58,13 @@ class MirrorAttachmentsTest < ActiveSupport::TestCase
   end
 
   class MissingSource < Source
+    attr_reader :availability_checks
+
+    def attachment_available?(id)
+      (@availability_checks ||= []) << id
+      false
+    end
+
     def download_attachment(id, max_bytes:, path: nil)
       @downloads << [id, max_bytes, path]
       raise RedmineMirror::Error, "Redmine API returned HTTP 404 for GET attachments/download/#{id}"
@@ -82,16 +89,22 @@ class MirrorAttachmentsTest < ActiveSupport::TestCase
       assert_match(/Source file missing/, event[:reason])
       assert_equal 0, @issue.reload.attachments.where(filename: "proof.txt").count
       @issue.project.mirror_project_setting.update!(module_options: { "issue_attachments" => { "missing_file" => "placeholder" } })
+      RedmineMirror::TextFormat.reset_flags
       event = synchronize
       attachment = @issue.reload.attachments.find(event[:destination_id])
       assert_equal ["create", "proof.txt", "text/plain"], [event[:action], attachment.filename, attachment.content_type]
       assert_includes File.read(attachment.diskfile), "not available on the source"
       assert_equal "File not available on the source", attachment.description
       assert_equal RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT, @store.find("issue_attachments", 501)["source_fingerprint"]
+      assert_equal 1, RedmineMirror::TextFormat.warnings.size
       downloads = @source.downloads.size
       assert_equal "unchanged", synchronize[:action]
       assert_equal downloads, @source.downloads.size
+      RedmineMirror::TextFormat.reset_flags
       assert_equal "update", synchronize(recover_missing_files: true)[:action]
+      assert_equal downloads, @source.downloads.size
+      assert_equal [501], @source.availability_checks
+      assert_equal 1, RedmineMirror::TextFormat.warnings.size
       assert_equal attachment.id, @issue.reload.attachments.find_by!(filename: "proof.txt").id
       @source = Source.new
       assert_equal "unchanged", synchronize[:action]

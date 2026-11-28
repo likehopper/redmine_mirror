@@ -215,7 +215,12 @@ valid PDF/image content; other files get text content. Its mapping stays provisi
 ordinary runs keep the placeholder without another download. After the source files
 have been restored, use **Recover missing attachments** on the Mirror overview to
 retry provisional issue and wiki files. Available originals replace their placeholders;
-still missing files stay provisional for a later recovery request. A recovery run also
+the recovery run first asks the source download endpoint with HEAD whether each file is
+available, without transferring its content. Still missing files stay provisional for a
+later recovery request. Mirror shows the remaining provisional files in the project's
+**To review** tab and links to their source and local IDs; this warning remains until
+the original replaces each provisional file. The warning does not claim that the file
+is still absent on the source before the next explicit availability check. A recovery run also
 queues recovery for configured subprojects, as ordinary synchronization does. The same choice is
 available on the *Wiki* tab for wiki page attachments. Existing placeholders created
 before this behavior cannot be identified reliably and require manual reimport.

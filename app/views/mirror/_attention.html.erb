@@ -14,7 +14,13 @@ but WITHOUT ANY WARRANTY; without even the implied warranty of
 MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
 Group operational items that require a decision or another project synchronization.
-%><section id="mirror-conflicts-section">
+%><% if @provisional_attachment_count.positive? %>
+<section id="mirror-provisional-attachments" class="flash warning">
+  <%= l(:text_mirror_provisional_attachments, count: @provisional_attachment_count) %>
+  <%= link_to l(:label_mirror_provisional_attachments, count: @provisional_attachment_count), mirror_page_path(@project, "objects", provisional: "1") %>
+</section>
+<% end %>
+<section id="mirror-conflicts-section">
   <h3><%= l(:label_mirror_conflicts) %></h3>
   <p><%= l(:text_mirror_conflicts_summary) %></p>
   <ul id="mirror-conflict-counts">

@@ -75,10 +75,13 @@ class MirrorWikiTest < ActiveSupport::TestCase
 
   class AttachmentSource < Source
     attr_accessor :available
+    attr_reader :availability_checks, :download_attempts
 
     def initialize
       super
       @available = false
+      @availability_checks = []
+      @download_attempts = []
     end
 
     def get(path, params = {})
@@ -90,8 +93,14 @@ class MirrorWikiTest < ActiveSupport::TestCase
     end
 
     def download_attachment(id, max_bytes:, path: nil)
+      @download_attempts << id
       raise RedmineMirror::Error, "Redmine API returned HTTP 404 for GET attachments/download/#{id}" unless available
       "file\n"
+    end
+
+    def attachment_available?(id)
+      @availability_checks << id
+      available
     end
   end
 
@@ -260,6 +269,8 @@ class MirrorWikiTest < ActiveSupport::TestCase
       assert_equal %w[update unchanged], listed_sync(source,
         changed: [@adapter.class.source_id("Mirror_home")], recover_missing_files: true).map { |event| event[:action] }
       assert_equal first.id, page.attachments.find_by!(filename: "wiki-note.txt").id
+      assert_equal [501], source.download_attempts
+      assert_equal [501], source.availability_checks
       original_description = first.description
       first.update!(description: "Local edit")
       assert_match(/Local modification detected for wiki_attachments/, assert_raises(RedmineMirror::Error) do
@@ -273,6 +284,7 @@ class MirrorWikiTest < ActiveSupport::TestCase
       restored = page.attachments.find_by!(filename: "wiki-note.txt")
       assert_not_equal first.id, restored.id
       assert_equal "file\n", File.binread(restored.diskfile)
+      assert_equal [501, 501], source.download_attempts
       assert_not_equal RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT,
         @store.find("wiki_attachments", 501)["source_fingerprint"]
       fresh_source = AttachmentSource.new

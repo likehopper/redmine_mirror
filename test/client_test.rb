@@ -48,6 +48,16 @@ class MirrorClientTest < Minitest::Test
     thread&.kill
   end
 
+  def test_attachment_availability_uses_head_without_download
+    serve([["200 OK", ""], ["404 Not Found", ""], ["403 Forbidden", "private"]]) do |client, requests|
+      assert client.attachment_available?(501)
+      refute client.attachment_available?(502)
+      assert_raises(RedmineMirror::Error) { client.attachment_available?(503) }
+      assert_equal ["HEAD /redmine/attachments/download/501", "HEAD /redmine/attachments/download/502",
+        "HEAD /redmine/attachments/download/503"], requests.map { |request| request.lines.first.split(" HTTP/").first.strip }
+    end
+  end
+
   def serve(responses, application_key: nil)
     server = TCPServer.new("127.0.0.1", 0)
     requests = []

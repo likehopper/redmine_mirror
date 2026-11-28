@@ -30,7 +30,7 @@ The project's Mirror page: overview, history, items requiring attention and sync
     <p><%= l(:text_mirror_not_configured_ask) %></p>
   <% end %>
 <% else %>
-  <% attention_count = @open_conflict_count + @pending_count + @pending_parent_count %>
+  <% attention_count = @open_conflict_count + @pending_count + @pending_parent_count + @provisional_attachment_count %>
   <% tabs = [["overview", l(:label_mirror_overview)], ["history", l(:label_mirror_sync_history)],
              ["attention", attention_count.positive? ? l(:label_mirror_attention_count, count: attention_count) : l(:label_mirror_attention)]] %>
   <% tabs << ["objects", l(:label_mirror_objects)] %>

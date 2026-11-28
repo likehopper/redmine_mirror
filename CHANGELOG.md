@@ -16,6 +16,15 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
 # Changelog
 
+## 1.0.0-beta.68 — 2026-11-28
+
+- During explicit attachment recovery, check source availability with HEAD before
+  downloading a provisional issue or wiki file. Keep the placeholder when the
+  source still lacks the file.
+- Show persistent project Mirror warnings and a filtered list for provisional
+  issue and wiki attachments until their originals are restored.
+- No migration.
+
 ## 1.0.0-beta.67 — 2026-11-28
 
 - Missing issue and wiki attachments can use same-name text, PDF or image placeholders.

@@ -103,6 +103,11 @@ module RedmineMirror
         if attributes.fetch("filesize") > limit
           raise Error, "Attachment #{attributes['filename']} (#{attributes.fetch('filesize') / 1024} KB) exceeds the destination's maximum attachment size (#{limit / 1024} KB)"
         end
+        if existing && path.nil? && source.respond_to?(:attachment_available?) && !source.attachment_available?(record.fetch("id"))
+          @last_import_placeholder = true
+          TextFormat.warning(::I18n.t(:text_mirror_missing_file_warning, locale: Setting.default_language))
+          return existing
+        end
         placeholder = false
         bytes = begin
           path ? source.download_attachment(record.fetch("id"), max_bytes: limit, path: path) : source.download_attachment(record.fetch("id"), max_bytes: limit)
@@ -114,7 +119,10 @@ module RedmineMirror
           else raise
           end
           @last_import_placeholder = true
-          return existing if existing && existing.persisted?
+          if existing && existing.persisted?
+            TextFormat.warning(::I18n.t(:text_mirror_missing_file_warning, locale: Setting.default_language))
+            return existing
+          end
           placeholder_content(attributes)
         end
         content_type, bytes = bytes if placeholder
@@ -133,6 +141,7 @@ module RedmineMirror
           attachment.filename = attributes.fetch("filename")
           attachment.save!
           TextFormat.note("missing_file_placeholder") if placeholder
+          TextFormat.warning(::I18n.t(:text_mirror_missing_file_warning, locale: Setting.default_language)) if placeholder
           attachment
         end
       end
