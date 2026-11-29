@@ -211,7 +211,9 @@ HTTP 404 for a file: *Retry at every synchronization* (default, the attachment i
 error), *Stop synchronizing it* (logged as ignored; a complete pass asks the source
 again) or *Create a placeholder file with the same name*. A placeholder keeps links
 working and says the source file was unavailable. PDFs and common image formats get
-valid PDF/image content; other files get text content. Its mapping stays provisional:
+valid PDF/image content; other files get text content. If the source omits the content
+type, the filename extension determines the format, with text as the fallback.
+Its mapping stays provisional:
 ordinary runs keep the placeholder without another download. After the source files
 have been restored, use **Recover missing attachments** on the Mirror overview to
 retry provisional issue and wiki files. Available originals replace their placeholders;

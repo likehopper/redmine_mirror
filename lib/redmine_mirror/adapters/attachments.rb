@@ -157,7 +157,7 @@ module RedmineMirror
       def placeholder_content(attributes)
         extension = File.extname(attributes.fetch("filename")).downcase
         format = PLACEHOLDER_ASSETS[extension]
-        format ||= ["image/png", "png"] if attributes.fetch("content_type").start_with?("image/")
+        format ||= ["image/png", "png"] if attributes["content_type"].to_s.start_with?("image/")
         return ["text/plain", placeholder_text(attributes)] unless format
         [format.first, File.binread(File.expand_path("../../../assets/missing-attachment.#{format.last}", __dir__))]
       end

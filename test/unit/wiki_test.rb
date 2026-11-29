@@ -88,7 +88,7 @@ class MirrorWikiTest < ActiveSupport::TestCase
       result = super
       return result unless path == "projects/9/wiki/Mirror_home.json"
       result.merge("wiki_page" => result.fetch("wiki_page").merge("attachments" => [{ "id" => 501,
-        "filename" => "wiki-note.txt", "filesize" => 5, "content_type" => "text/plain", "description" => "",
+        "filename" => "wiki-note.txt", "filesize" => 5, "content_type" => nil, "description" => "",
         "created_on" => "2026-01-12T09:00:00Z", "author" => { "id" => 7, "name" => "Remote" } }]))
     end
 

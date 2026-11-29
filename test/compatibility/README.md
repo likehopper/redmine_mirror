@@ -20,6 +20,21 @@ Minimum declared Redmine version: **5.0** as a destination, **4.0** as a source 
 Mirror source (source only). This is not a compatibility certification.
 Current plugin version: **1.0.0-beta.68**.
 
+## Unreleased missing content type fix — 2026-11-29
+
+Candidate on `fix/missing-attachment-nil-content-type`, based on
+`v1.0.0-beta.68`. No migration; not published or deployed.
+
+- `bash test/compatibility/run.sh`: Redmine 6.1.4 / Ruby 3.4.11 /
+  Rails 7.2.3.2 / SQLite, disposable container; standalone suites green and
+  421 Redmine tests, 2,623 assertions, no failures, errors or skips. The new
+  checks cover missing source content types for wiki and issue attachments.
+- Read-only preproduction reproduction: the beta.68 placeholder code raised
+  `NoMethodError` for both an unavailable `.drawio` file and an unavailable
+  `.png` file whose source content type was null.
+- Not run for this working tree: Redmine 5 destination suites, Redmine 4 source
+  suites, PostgreSQL, MariaDB, MySQL or a two-instance recovery run.
+
 ## 1.0.0-beta.68 availability and warning validation — 2026-11-28
 
 Candidate on `fix/provisional-attachment-warnings`, based on `d5ab1da`

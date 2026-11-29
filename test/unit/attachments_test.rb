@@ -132,6 +132,21 @@ class MirrorAttachmentsTest < ActiveSupport::TestCase
     end
   end
 
+  def test_missing_content_type_uses_the_filename_or_text_fallback
+    with_settings attachment_max_size: 1024, default_language: "en" do
+      missing_file("placeholder")
+      { "diagram.drawio" => "text/plain", "screenshot.png" => "image/png" }.each_with_index do |(filename, content_type), index|
+        @record = @record.merge("id" => 601 + index, "filename" => filename, "content_type" => nil)
+        event = synchronize
+        attachment = @issue.reload.attachments.find(event.fetch(:destination_id))
+        assert_equal filename, attachment.filename
+        assert_equal content_type, attachment.content_type
+        assert_equal RedmineMirror::Adapters::Attachments::MISSING_FINGERPRINT,
+          @store.find("issue_attachments", 601 + index)["source_fingerprint"]
+      end
+    end
+  end
+
   def test_provisional_attachment_is_included_in_incremental_retries
     with_settings attachment_max_size: 1024 do
       missing_file("placeholder")
