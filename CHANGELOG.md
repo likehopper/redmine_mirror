@@ -16,7 +16,7 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
 # Changelog
 
-## Unreleased
+## 1.0.0-beta.69 — 2026-11-29
 
 - Accept missing source MIME types when generating provisional attachment files,
   including wiki images and files without a recognized extension.

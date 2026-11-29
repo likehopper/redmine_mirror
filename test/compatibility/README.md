@@ -18,12 +18,12 @@ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See LICENSE for details.
 
 Minimum declared Redmine version: **5.0** as a destination, **4.0** as a source with
 Mirror source (source only). This is not a compatibility certification.
-Current plugin version: **1.0.0-beta.68**.
+Current plugin version: **1.0.0-beta.69**.
 
-## Unreleased missing content type fix — 2026-11-29
+## 1.0.0-beta.69 missing content type validation — 2026-11-29
 
 Candidate on `fix/missing-attachment-nil-content-type`, based on
-`v1.0.0-beta.68`. No migration; not published or deployed.
+`v1.0.0-beta.68`. No migration. The checks below preceded publication and deployment.
 
 - `bash test/compatibility/run.sh`: Redmine 6.1.4 / Ruby 3.4.11 /
   Rails 7.2.3.2 / SQLite, disposable container; standalone suites green and
