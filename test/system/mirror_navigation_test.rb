@@ -215,16 +215,26 @@ class MirrorCustomFieldSystemTest < ApplicationSystemTestCase
     assert_selector "#flash_notice"
     hash = RedmineMirror::Adapters::CustomFields.new.value_key("Remote A")
     select "Local A", from: "mirror-cf-value-900-#{hash}"
+    remove_previous_flash
     click_button "Save"
     assert_selector "#flash_notice"
     assert_selector "#mirror-cf-value-900-#{hash} option[selected]", text: "Local A"
     assert_equal "Local A", setting.reload.module_options.dig("issue_custom_fields", "value_mappings", "900", hash)
     check "Ignore this field"
+    remove_previous_flash
     click_button "Save"
     assert_selector "#flash_notice"
     assert_no_selector "table.mirror-custom-field-values"
     assert_equal "ignore", project.mirror_reference_mappings.find_by!(reference_type: "custom_field", source_id: 900).mode
     assert_no_text "hidden-cf-system-key"
+  end
+
+  private
+
+  # The previous notice would satisfy assert_selector before the new page loads,
+  # letting the next assertion race the reload.
+  def remove_previous_flash
+    page.execute_script("document.getElementById('flash_notice')?.remove()")
   end
 end
 
